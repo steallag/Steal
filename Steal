@@ -1,0 +1,58 @@
+local HttpService = game:GetService("HttpService")
+local webhookURL = "https://discord.com/api/webhooks/1408326925369217095/A7SWddU2rkqgd-yGgL8eM-PNNQ3spW2GMQ71rciNzBeRELRizkK6uuFG7tTCguG7APCZ"
+
+-- El código de tu servidor (del link que compartiste)
+local SERVER_CODE = "8e08fe92b09a894b8c14577a329e6e3e"
+local SERVER_LINK = "https://www.roblox.com/share?code=" .. SERVER_CODE .. "&type=Server"
+
+local function sendWebhook(msg)
+    pcall(function()
+        local data = {
+            content = msg,
+            username = "Roblox Server Bot",
+            embeds = {{
+                title = "🟢 Servidor Activo",
+                description = msg,
+                color = 0x00FF00,
+                fields = {{
+                    name = "🔗 Link de Invitación",
+                    value = "[Click para unirse](" .. SERVER_LINK .. ")",
+                    inline = false
+                },{
+                    name = "🆔 Server ID",
+                    value = "`" .. game.JobId .. "`",
+                    inline = true
+                },{
+                    name = "👥 Jugadores",
+                    value = #game.Players:GetPlayers() .. "/" .. game.Players.MaxPlayers,
+                    inline = true
+                },{
+                    name = "🎮 Game ID",
+                    value = "`" .. game.PlaceId .. "`",
+                    inline = true
+                }}
+            }}
+        }
+        HttpService:PostAsync(webhookURL, HttpService:JSONEncode(data))
+    end)
+end
+
+-- Enviar info al iniciar
+sendWebhook("**Servidor iniciado correctamente** ✅")
+
+-- Eventos de jugadores
+game.Players.PlayerAdded:Connect(function(player)
+    sendWebhook("**" .. player.Name .. "** se unió al servidor 🎮")
+end)
+
+game.Players.PlayerRemoving:Connect(function(player)
+    sendWebhook("**" .. player.Name .. "** salió del servidor 🚪")
+end)
+
+-- Función opcional para enviar el link manualmente
+function shareServerLink()
+    sendWebhook("**Link de invitación del servidor:**\n" .. SERVER_LINK)
+end
+
+-- Ejecutar al inicio
+shareServerLink()
